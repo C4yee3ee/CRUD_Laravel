@@ -26,16 +26,18 @@ class MusicController extends Controller
             'genre' => ['required', 'string', 'max:255'],
         ]);
 
-        Music::create($validated);
+        try {
+            Music::create($validated);
 
-        return redirect()
-            ->route('music.index')
-            ->with('success', 'Music created successfully');
-    }
-
-    public function show(Music $music)
-    {
-        return redirect()->route('music.index');
+            return redirect()
+                ->route('music.index')
+                ->with('success', 'Music created successfully');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Failed to add music');
+        }
     }
 
     public function edit(Music $music)
@@ -51,19 +53,32 @@ class MusicController extends Controller
             'genre' => ['required', 'string', 'max:255'],
         ]);
 
-        $music->update($validated);
+        try {
+            $music->update($validated);
 
-        return redirect()
-            ->route('music.index')
-            ->with('success', 'Music updated successfully');
+            return redirect()
+                ->route('music.index')
+                ->with('success', 'Music updated successfully');
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', 'Failed to update music');
+        }
     }
 
     public function destroy(Music $music)
     {
-        $music->delete();
+        try {
+            $music->delete();
 
-        return redirect()
-            ->route('music.index')
-            ->with('success', 'Music deleted successfully');
+            return redirect()
+                ->route('music.index')
+                ->with('success', 'Music deleted successfully');
+        } catch (\Exception $e) {
+            return redirect()
+                ->route('music.index')
+                ->with('error', 'Failed to delete music');
+        }
     }
 }
